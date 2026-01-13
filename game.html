@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Ultimate Mini Casino</title>
+  <style>
+    body {
+      background:#111;
+      color:white;
+      font-family:Arial;
+      text-align:center;
+      padding:20px;
+    }
+    button,input {
+      padding:10px;
+      margin:5px;
+      font-size:16px;
+    }
+    .hidden { display:none; }
+    .panel {
+      border-top:1px solid #333;
+      margin-top:20px;
+      padding-top:20px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🎰 Ultimate Mini Casino</h1>
+
+<!-- LOGIN -->
+<div id="login">
+  <input type="password" id="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <p id="loginMsg"></p>
+</div>
+
+<!-- GAME -->
+<div id="game" class="hidden">
+  <h2>Balance: $<span id="balance">0</span></h2>
+
+  <!-- SLOT MACHINE -->
+  <div class="panel">
+    <h3>🎰 Slot Machine</h3>
+    <input type="number" id="slotBet" value="10">
+    <button onclick="spinSlots()">Spin</button>
+    <p id="slots"></p>
+  </div>
+
+  <!-- BLACKJACK -->
+  <div class="panel">
+    <h3>🃏 Blackjack</h3>
+    <input type="number" id="bjBet" value="10">
+    <button onclick="playBlackjack()">Deal</button>
+    <p id="bjResult"></p>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="adminPanel" class="hidden panel">
+  <h3>🔐 Admin Panel</h3>
+  <button onclick="addMoney()">+ $500</button>
+  <button onclick="removeMoney()">- $200</button>
+  <p>Total Spins: <span id="spins">0</span></p>
+  <p>Total Wins: <span id="wins">0</span></p>
+</div>
+
+<script>
+  /* ===== BASIC SECURITY (OBFUSCATED) ===== */
+  const A = btoa("011125");
+  const G = btoa("1466");
+
+  let balance = Number(localStorage.getItem("balance")) || 100;
+  let spins = Number(localStorage.getItem("spins")) || 0;
+  let wins = Number(localStorage.getItem("wins")) || 0;
+  let admin = false;
+
+  function login(){
+    const p = btoa(document.getElementById("password").value);
+    if(p === A){
+      admin = true;
+      start();
+      document.getElementById("adminPanel").classList.remove("hidden");
+    } else if(p === G){
+      start();
+    } else {
+      document.getElementById("loginMsg").innerText="Wrong password";
+    }
+  }
+
+  function start(){
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");
+    update();
+  }
+
+  function update(){
+    document.getElementById("balance").innerText = balance;
+    document.getElementById("spins").innerText = spins;
+    document.getElementById("wins").innerText = wins;
+    localStorage.setItem("balance",balance);
+    localStorage.setItem("spins",spins);
+    localStorage.setItem("wins",wins);
+  }
+
+  /* ===== SLOT MACHINE ===== */
+  function spinSlots(){
+    let bet = Number(slotBet.value);
+    if(bet<=0 || bet>balance) return;
+
+    spins++;
+    const icons = ["🍒","🍋","🔔","⭐","💎"];
+    let r1 = icons[Math.floor(Math.random()*5)];
+    let r2 = icons[Math.floor(Math.random()*5)];
+    let r3 = icons[Math.floor(Math.random()*5)];
+
+    document.getElementById("slots").innerText = `${r1} ${r2} ${r3}`;
+
+    if(r1===r2 && r2===r3){
+      balance += bet*5;
+      wins++;
+    } else {
+      balance -= bet;
+    }
+    update();
+  }
+
+  /* ===== BLACKJACK (SIMPLIFIED) ===== */
+  function playBlackjack(){
+    let bet = Number(bjBet.value);
+    if(bet<=0 || bet>balance) return;
+
+    spins++;
+    let player = Math.floor(Math.random()*11)+10;
+    let dealer = Math.floor(Math.random()*11)+10;
+
+    if(player>dealer && player<=21 || dealer>21){
+      balance += bet;
+      wins++;
+      bjResult.innerText=`You ${player} vs Dealer ${dealer} — WIN`;
+    } else {
+      balance -= bet;
+      bjResult.innerText=`You ${player} vs Dealer ${dealer} — LOSE`;
+    }
+    update();
+  }
+
+  /* ===== ADMIN ===== */
+  function addMoney(){
+    if(!admin) return;
+    balance += 500;
+    update();
+  }
+
+  function removeMoney(){
+    if(!admin) return;
+    balance -= 200;
+    update();
+  }
+</script>
+
+</body>
+</html>
+
